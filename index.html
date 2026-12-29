@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="https://flaticon.com" />
+  <title>Reminder Kesehatan & Target 2027</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --blue: #38bdf8; --orange: #fb923c; --green: #4ade80; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 80px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.25rem; margin: 0; color: var(--blue); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: var(--card); color: var(--muted); font-weight: bold; cursor: pointer; }
+    .tab.active { background: var(--blue); color: #0f172a; }
+    .card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid var(--blue); }
+    .card.goal { border-left-color: var(--orange); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: var(--text); font-size: 0.95rem; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"] { width: 100%; margin-bottom: 8px; }
+    .btn { background: var(--blue); color: #0f172a; font-weight: bold; border: none; cursor: pointer; width: 100%; }
+    .btn-orange { background: var(--orange); color: #0f172a; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
+    .done { text-decoration: line-through; opacity: 0.5; }
+    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: #334155; color: var(--green); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🚀 ROADMAP 2027</h1>
+    <small style="color:var(--muted)">Kesehatan, Otot & Pencapaian</small>
+  </div>
+  <button class="btn btn-sm" onclick="exportBackup()">Backup Data</button>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('health', this)">💪 Kesehatan & Latihan</button>
+  <button class="tab" onclick="switchTab('goals', this)">🎯 Target 2027</button>
+</div>
+
+<!-- TAB KESEHATAN -->
+<div id="tab-health">
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <strong>⚖️ Catat Berat Badan (Target Bulking)</strong>
+      <span class="badge" id="latest-weight">55.0 kg</span>
+    </div>
+    <div class="row">
+      <input type="number" id="weight-input" step="0.1" placeholder="Contoh: 55.5" style="margin:0" />
+      <button class="btn btn-sm" onclick="saveWeight()">Simpan</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>⏰ Tambah Pengingat Harian / Latihan</strong>
+    <div style="margin-top:8px">
+      <input type="text" id="h-title" placeholder="Misal: Upper Body A / Makan Siang 2500 Kkal" />
+      <div class="row">
+        <input type="date" id="h-date" />
+        <input type="time" id="h-time" value="16:30" />
+      </div>
+      <button class="btn" onclick="addReminder('health')">+ Simpan & Buat Alarm Kalender</button>
+    </div>
+  </div>
+
+  <div id="health-list"></div>
+</div>
+
+<!-- TAB TARGET 2027 -->
+<div id="tab-goals" class="hidden">
+  <div class="card goal">
+    <strong>🏆 Tambah Pencapaian 2027</strong>
+    <div style="margin-top:8px">
+      <input type="text" id="g-title" placeholder="Misal: Tabungan Darurat / Beban Dumbbell 15kg" />
+      <div class="row">
+        <input type="date" id="g-date" value="2027-06-01" />
+        <input type="time" id="g-time" value="09:00" />
+      </div>
+      <button class="btn btn-orange" onclick="addReminder('goals')">+ Tambah Target 2027</button>
+    </div>
+  </div>
+
+  <div id="goals-list"></div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+
+  let data = JSON.parse(localStorage.getItem('roadmap2027')) || {
+    weight: 55.0,
+    items: [
+      { id: 1, type: 'health', title: 'Latihan Upper Body A (Dumbbell)', date: '2027-01-05', time: '16:30', done: false },
+      { id: 2, type: 'health', title: 'Camilan Pra-Latihan (Pisang + Susu)', date: '2027-01-05', time: '14:45', done: false },
+      { id: 3, type: 'goals', title: 'Capai Berat Badan Ideal 60 Kg', date: '2027-06-30', time: '08:00', done: false }
+    ]
+  };
+
+  document.getElementById('h-date').valueAsDate = new Date();
+
+  function save() {
+    localStorage.setItem('roadmap2027', JSON.stringify(data));
+    render();
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-health').classList.toggle('hidden', tab !== 'health');
+    document.getElementById('tab-goals').classList.toggle('hidden', tab !== 'goals');
+  }
+
+  function saveWeight() {
+    const val = parseFloat(document.getElementById('weight-input').value);
+    if (!val) return;
+    data.weight = val;
+    document.getElementById('weight-input').value = '';
+    save();
+  }
+
+  function addReminder(type) {
+    const title = document.getElementById(type === 'health' ? 'h-title' : 'g-title').value.trim();
+    const date = document.getElementById(type === 'health' ? 'h-date' : 'g-date').value;
+    const time = document.getElementById(type === 'health' ? 'h-time' : 'g-time').value;
+    if (!title || !date) return alert('Isi judul dan tanggal dulu!');
+
+    const item = { id: Date.now(), type, title, date, time, done: false };
+    data.items.unshift(item);
+    document.getElementById(type === 'health' ? 'h-title' : 'g-title').value = '';
+    save();
+    downloadICS(item);
+  }
+
+  function toggleDone(id) {
+    const item = data.items.find(i => i.id === id);
+    if (item) item.done = !item.done;
+    save();
+  }
+
+  function deleteItem(id) {
+    data.items = data.items.filter(i => i.id !== id);
+    save();
+  }
+
+  function downloadICS(item) {
+    const dt = item.date.replace(/-/g, '') + 'T' + item.time.replace(':', '') + '00';
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT',
+      `SUMMARY:${item.title}`,
+      `DTSTART:${dt}`, `DTEND:${dt}`,
+      'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder 2027', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${item.title.replace(/\s+/g, '_')}.ics`;
+    a.click();
+  }
+
+  function exportBackup() {
+    const str = JSON.stringify(data);
+    navigator.clipboard.writeText(str);
+    alert('Data progres berhasil disalin ke Clipboard! Simpan di catatan atau kirim ke HP lain.');
+  }
+
+  function render() {
+    document.getElementById('latest-weight').textContent = data.weight.toFixed(1) + ' kg';
+    ['health', 'goals'].forEach(type => {
+      const container = document.getElementById(type + '-list');
+      container.innerHTML = '';
+      data.items.filter(i => i.type === type).forEach(item => {
+        const div = document.createElement('div');
+        div.className = `card ${type === 'goals' ? 'goal' : ''}`;
+        div.innerHTML = `
+          <div class="row">
+            <div onclick="toggleDone(${item.id})" style="cursor:pointer; flex:1">
+              <div class="${item.done ? 'done' : ''}"><strong>${item.title}</strong></div>
+              <small style="color:var(--muted)">📅 ${item.date} • ⏰ ${item.time}</small>
+            </div>
+            <button class="btn btn-sm" onclick='downloadICS(${JSON.stringify(item)})'>🔔 Alarm</button>
+            <button class="btn btn-sm" style="background:#ef4444;color:#fff" onclick="deleteItem(${item.id})">✕</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>

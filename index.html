@@ -8,193 +8,212 @@
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="https://flaticon.com" />
-  <title>Reminder Kesehatan & Target 2027</title>
+  <title>Roadmap 2027 - Rahmat Gunadi</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --blue: #38bdf8; --orange: #fb923c; --green: #4ade80; }
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card-alt: #162032;
+      --text: #f8fafc; --muted: #94a3b8;
+      --blue: #38bdf8; --orange: #fb923c; --green: #4ade80; --red: #f87171;
+    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 80px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 1.25rem; margin: 0; color: var(--blue); }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: var(--card); color: var(--muted); font-weight: bold; cursor: pointer; }
-    .tab.active { background: var(--blue); color: #0f172a; }
-    .card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid var(--blue); }
-    .card.goal { border-left-color: var(--orange); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: var(--text); font-size: 0.95rem; }
-    input[type="text"], input[type="number"], input[type="date"], input[type="time"] { width: 100%; margin-bottom: 8px; }
-    .btn { background: var(--blue); color: #0f172a; font-weight: bold; border: none; cursor: pointer; width: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px 14px 90px; }
+    
+    /* Header & Profile */
+    .header-box {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155; border-left: 5px solid var(--orange);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .user-name { font-size: 1.2rem; font-weight: 800; color: var(--text); margin: 0; }
+    .user-sub { font-size: 0.8rem; color: var(--blue); margin-top: 2px; font-weight: 600; }
+    
+    /* Bottom Nav */
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0b1120; border-top: 1px solid #1e293b;
+      display: flex; justify-content: space-around; padding: 8px 4px; z-index: 99;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 0.7rem; font-weight: 600; cursor: pointer; gap: 3px; flex: 1;
+    }
+    .nav-btn span.ico { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--blue); }
+
+    /* Cards & Grids */
+    .card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #283548; }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--bg); padding: 10px; border-radius: 10px; border: 1px solid #334155; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); display: block; }
+    .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--green); margin-top: 2px; display: block; }
+    .stat-val.orange { color: var(--orange); }
+    .stat-val.blue { color: var(--blue); }
+
+    /* Inputs & Buttons */
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid #334155; background: var(--bg); color: var(--text); font-size: 0.9rem; margin-bottom: 8px;
+    }
+    .btn {
+      background: var(--blue); color: #0f172a; font-weight: 700;
+      border: none; border-radius: 8px; padding: 10px 12px; cursor: pointer; width: 100%; font-size: 0.9rem;
+    }
     .btn-orange { background: var(--orange); color: #0f172a; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
-    .done { text-decoration: line-through; opacity: 0.5; }
-    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: #334155; color: var(--green); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; }
+    .btn-qty {
+      width: 30px; height: 30px; border-radius: 8px; border: none;
+      font-weight: 800; font-size: 1.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-minus { background: #334155; color: var(--text); }
+    .btn-plus { background: var(--green); color: #0f172a; }
+
+    /* Workout & Day Tabs */
+    .day-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .pill {
+      padding: 7px 12px; border-radius: 99px; background: var(--card); border: 1px solid #334155;
+      color: var(--muted); font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--blue); color: #0f172a; border-color: var(--blue); }
+    .pill.lower.active { background: var(--orange); border-color: var(--orange); }
+
+    /* Exercise & Food Item Cards */
+    .item-card {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg); padding: 10px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 8px;
+    }
+    .item-art {
+      width: 54px; height: 54px; border-radius: 10px; background: #1e293b;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid #334155;
+    }
+    .item-info { flex: 1; }
+    .item-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 2px; }
+    .item-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+    .badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: #1e293b; color: var(--blue); border: 1px solid #334155; }
+    .badge.warn { color: var(--red); border-color: var(--red); }
+    .done { text-decoration: line-through; opacity: 0.45; }
     .hidden { display: none; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>🚀 ROADMAP 2027</h1>
-    <small style="color:var(--muted)">Kesehatan, Otot & Pencapaian</small>
+<!-- HEADER NAMA RAHMAT GUNADI -->
+<div class="header-box">
+  <div class="header-top">
+    <div>
+      <h1 class="user-name">👤 Rahmat Gunadi</h1>
+      <div class="user-sub">🚀 ROADMAP KESEHATAN & PENCAPAIAN 2027</div>
+    </div>
+    <button class="btn btn-sm" onclick="exportBackup()">💾 Backup</button>
   </div>
-  <button class="btn btn-sm" onclick="exportBackup()">Backup Data</button>
-</header>
-
-<div class="tabs">
-  <button class="tab active" onclick="switchTab('health', this)">💪 Kesehatan & Latihan</button>
-  <button class="tab" onclick="switchTab('goals', this)">🎯 Target 2027</button>
 </div>
 
-<!-- TAB KESEHATAN -->
-<div id="tab-health">
+<!-- ================= TAB 1: KALKULATOR & PROFIL ================= -->
+<div id="sec-calc">
   <div class="card">
-    <div class="row" style="margin-bottom:8px">
-      <strong>⚖️ Catat Berat Badan (Target Bulking)</strong>
-      <span class="badge" id="latest-weight">55.0 kg</span>
+    <div class="card-title">
+      <span>📊 Kalkulator Tubuh & Target Bulking</span>
+      <span class="badge" id="bmi-badge">BMI: 21.0 (Ideal)</span>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px">
+      <div>
+        <label class="stat-label">Berat Badan Saat Ini (kg)</label>
+        <input type="number" id="in-weight" step="0.1" value="55" oninput="calcMetrics()" style="margin:0" />
+      </div>
+      <div>
+        <label class="stat-label">Tinggi Badan (cm)</label>
+        <input type="number" id="in-height" value="162" oninput="calcMetrics()" style="margin:0" />
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px">
+      <div>
+        <label class="stat-label">Usia (Tahun)</label>
+        <input type="number" id="in-age" value="23" oninput="calcMetrics()" style="margin:0" />
+      </div>
+      <div>
+        <label class="stat-label">Aktivitas Hari Ini</label>
+        <select id="in-daytype" onchange="calcMetrics()" style="margin:0">
+          <option value="work">Hari Kerja / Latihan Beban</option>
+          <option value="run">Hari Libur (+Lari Santai)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="saveProfile()">Simpan Perubahan Berat Badan</button>
+
+    <div class="grid-2" style="margin-top:12px">
+      <div class="stat-box">
+        <span class="stat-label">Berat Badan Ideal (162 cm)</span>
+        <span class="stat-val blue" id="out-ideal">48.6 – 60.1 kg</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Status BMI & Target</span>
+        <span class="stat-val" id="out-bmi">20.96 (Normal)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Kebutuhan Kalori Bulking</span>
+        <span class="stat-val orange" id="out-cal">2.500 – 2.650 kkal</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Target Protein Harian</span>
+        <span class="stat-val" id="out-prot">90 – 121 gram</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>📅 Ringkasan Jadwal Kerja & Latihan</span></div>
+    <div id="weekly-summary"></div>
+  </div>
+</div>
+
+<!-- ================= TAB 2: JADWAL & GERAKAN ================= -->
+<div id="sec-workout" class="hidden">
+  <div class="day-pills" id="workout-tabs"></div>
+  <div class="card">
+    <div class="card-title">
+      <span id="w-day-title">Hari 2: Upper Body A</span>
+      <button class="btn btn-sm" onclick="resetWorkoutChecks()">Reset Ceklis</button>
+    </div>
+    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px" id="w-day-desc"></div>
+    <div id="workout-items"></div>
+  </div>
+</div>
+
+<!-- ================= TAB 3: MENU & STOK BAHAN MAKANAN ================= -->
+<div id="sec-food" class="hidden">
+  <div class="card">
+    <div class="card-title">
+      <span>📦 Stok Bahan Makanan di Kulkas</span>
+      <span class="badge" id="stock-days">Cukup ±2 Hari</span>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin:0 0 10px 0">
+      Tekan <strong>+</strong> saat belanja stok baru, atau <strong>-</strong> setiap selesai masak/makan.
+    </p>
+    <div id="stock-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>🍽️ Jadwal Menu Harian (2.500+ Kkal)</span></div>
+    <div id="meal-plan-list"></div>
+  </div>
+</div>
+
+<!-- ================= TAB 4: TARGET 2027 & ALARM ================= -->
+<div id="sec-goals" class="hidden">
+  <div class="card" style="border-left:4px solid var(--orange)">
+    <div class="card-title"><span>🏆 Tambah Target / Pengingat 2027</span></div>
+    <input type="text" id="g-title" placeholder="Contoh: Berat Badan 60 Kg / Tabungan / Dumbbell 15 Kg" />
+    <div class="grid-2">
+      <select id="g-cat">
+        <option value="Kesehatan">💪 Kesehatan & Fisik</option>
+        <option value="Pencapaian">🏆 Pencapaian & Karier</option>
+        <option value="Keuangan">💰 Tabungan & Finansial</option>
+      </select>
+      <input type="date" id="g-date" value="2027-01-15" />
     </div>
     <div class="row">
-      <input type="number" id="weight-input" step="0.1" placeholder="Contoh: 55.5" style="margin:0" />
-      <button class="btn btn-sm" onclick="saveWeight()">Simpan</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <strong>⏰ Tambah Pengingat Harian / Latihan</strong>
-    <div style="margin-top:8px">
-      <input type="text" id="h-title" placeholder="Misal: Upper Body A / Makan Siang 2500 Kkal" />
-      <div class="row">
-        <input type="date" id="h-date" />
-        <input type="time" id="h-time" value="16:30" />
-      </div>
-      <button class="btn" onclick="addReminder('health')">+ Simpan & Buat Alarm Kalender</button>
-    </div>
-  </div>
-
-  <div id="health-list"></div>
-</div>
-
-<!-- TAB TARGET 2027 -->
-<div id="tab-goals" class="hidden">
-  <div class="card goal">
-    <strong>🏆 Tambah Pencapaian 2027</strong>
-    <div style="margin-top:8px">
-      <input type="text" id="g-title" placeholder="Misal: Tabungan Darurat / Beban Dumbbell 15kg" />
-      <div class="row">
-        <input type="date" id="g-date" value="2027-06-01" />
-        <input type="time" id="g-time" value="09:00" />
-      </div>
-      <button class="btn btn-orange" onclick="addReminder('goals')">+ Tambah Target 2027</button>
-    </div>
-  </div>
-
-  <div id="goals-list"></div>
-</div>
-
-<script>
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
-
-  let data = JSON.parse(localStorage.getItem('roadmap2027')) || {
-    weight: 55.0,
-    items: [
-      { id: 1, type: 'health', title: 'Latihan Upper Body A (Dumbbell)', date: '2027-01-05', time: '16:30', done: false },
-      { id: 2, type: 'health', title: 'Camilan Pra-Latihan (Pisang + Susu)', date: '2027-01-05', time: '14:45', done: false },
-      { id: 3, type: 'goals', title: 'Capai Berat Badan Ideal 60 Kg', date: '2027-06-30', time: '08:00', done: false }
-    ]
-  };
-
-  document.getElementById('h-date').valueAsDate = new Date();
-
-  function save() {
-    localStorage.setItem('roadmap2027', JSON.stringify(data));
-    render();
-  }
-
-  function switchTab(tab, el) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('tab-health').classList.toggle('hidden', tab !== 'health');
-    document.getElementById('tab-goals').classList.toggle('hidden', tab !== 'goals');
-  }
-
-  function saveWeight() {
-    const val = parseFloat(document.getElementById('weight-input').value);
-    if (!val) return;
-    data.weight = val;
-    document.getElementById('weight-input').value = '';
-    save();
-  }
-
-  function addReminder(type) {
-    const title = document.getElementById(type === 'health' ? 'h-title' : 'g-title').value.trim();
-    const date = document.getElementById(type === 'health' ? 'h-date' : 'g-date').value;
-    const time = document.getElementById(type === 'health' ? 'h-time' : 'g-time').value;
-    if (!title || !date) return alert('Isi judul dan tanggal dulu!');
-
-    const item = { id: Date.now(), type, title, date, time, done: false };
-    data.items.unshift(item);
-    document.getElementById(type === 'health' ? 'h-title' : 'g-title').value = '';
-    save();
-    downloadICS(item);
-  }
-
-  function toggleDone(id) {
-    const item = data.items.find(i => i.id === id);
-    if (item) item.done = !item.done;
-    save();
-  }
-
-  function deleteItem(id) {
-    data.items = data.items.filter(i => i.id !== id);
-    save();
-  }
-
-  function downloadICS(item) {
-    const dt = item.date.replace(/-/g, '') + 'T' + item.time.replace(':', '') + '00';
-    const ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT',
-      `SUMMARY:${item.title}`,
-      `DTSTART:${dt}`, `DTEND:${dt}`,
-      'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder 2027', 'END:VALARM',
-      'END:VEVENT', 'END:VCALENDAR'
-    ].join('\r\n');
-    const blob = new Blob([ics], { type: 'text/calendar' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${item.title.replace(/\s+/g, '_')}.ics`;
-    a.click();
-  }
-
-  function exportBackup() {
-    const str = JSON.stringify(data);
-    navigator.clipboard.writeText(str);
-    alert('Data progres berhasil disalin ke Clipboard! Simpan di catatan atau kirim ke HP lain.');
-  }
-
-  function render() {
-    document.getElementById('latest-weight').textContent = data.weight.toFixed(1) + ' kg';
-    ['health', 'goals'].forEach(type => {
-      const container = document.getElementById(type + '-list');
-      container.innerHTML = '';
-      data.items.filter(i => i.type === type).forEach(item => {
-        const div = document.createElement('div');
-        div.className = `card ${type === 'goals' ? 'goal' : ''}`;
-        div.innerHTML = `
-          <div class="row">
-            <div onclick="toggleDone(${item.id})" style="cursor:pointer; flex:1">
-              <div class="${item.done ? 'done' : ''}"><strong>${item.title}</strong></div>
-              <small style="color:var(--muted)">📅 ${item.date} • ⏰ ${item.time}</small>
-            </div>
-            <button class="btn btn-sm" onclick='downloadICS(${JSON.stringify(item)})'>🔔 Alarm</button>
-            <button class="btn btn-sm" style="background:#ef4444;color:#fff" onclick="deleteItem(${item.id})">✕</button>
-          </div>
-        `;
-        container.appendChild(div);
-      });
-    });
-  }
-
-  render();
-</script>
-</body>
-</html>
+      <input type="time" id="g-time" value="08:00" style="margin:0" />
+      <button class="btn btn-orange" onclick="addGoal()" style="flex:1">+ Simpan & Buat Alarm</button>
